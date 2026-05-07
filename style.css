@@ -1,0 +1,227 @@
+:root {
+    --acrylic-bg: rgba(255, 255, 255, 0.4);
+    --acrylic-border: rgba(255, 255, 255, 0.8);
+    --acrylic-shadow: 0 5px 20px 0 rgba(0, 0, 0, 0.15);
+    
+    --switch-blue: #3498db;
+    --switch-base: #e0e5ec;
+    --neon-color: hsl(0, 100%, 65%); /* RGB 백라이트 초기 색상 */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #eef2f5; 
+    overflow: hidden;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    border: 2px solid #ddd; /* 프레임리스 윈도우 시 구분을 위한 미세한 테두리 */
+}
+
+/* 2행 2열 그리드 배치 */
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 15px;
+    padding: 10px;
+    margin-top: 15px;
+}
+
+.keyring-wrapper {
+    position: relative;
+    width: 120px;
+    height: 160px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+    perspective: 600px;
+    cursor: default;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.chain {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 35px;
+    border: 4px solid #d4af37;
+    border-radius: 12px;
+    z-index: 1;
+    background: linear-gradient(to right, transparent 40%, rgba(255,255,255,0.6) 50%, transparent 60%);
+}
+
+.chain::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border: 4px solid #d4af37;
+    border-radius: 50%;
+}
+
+.acrylic-case {
+    position: relative;
+    width: 120px;
+    height: 150px;
+    background: var(--acrylic-bg);
+    border-radius: 40px;
+    border: 2px solid var(--acrylic-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: var(--acrylic-shadow), inset 0 0 15px rgba(255,255,255,0.6);
+    z-index: 2;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    /* 누른 후 스르륵 꺼지는 효과 */
+    transition: box-shadow 0.8s ease-out, border-color 0.8s ease-out;
+}
+
+/* 아크릴 케이스 RGB 백라이트 효과 */
+.keyring-wrapper.pressed .acrylic-case {
+    border-color: var(--neon-color);
+    box-shadow: 
+        var(--acrylic-shadow),
+        0 0 35px var(--neon-color),
+        inset 0 0 25px var(--neon-color) !important;
+    /* 불빛이 켜질 때는 즉각적으로 켜져야 하므로 transition 단위 단축 */
+    transition: box-shadow 0.05s ease-out, border-color 0.05s ease-out;
+}
+
+.case-reflection {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        135deg, 
+        rgba(255,255,255,0) 30%, 
+        rgba(255,255,255,0.7) 50%, 
+        rgba(255,255,255,0) 70%
+    );
+    transform: translateY(100%);
+    transition: transform 0.6s ease;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.keyring-wrapper:hover .case-reflection {
+    transform: translateY(-100%);
+}
+
+/* 카피바라 크기 축소 */
+.capybara-svg {
+    width: 100px;
+    height: 100px;
+    z-index: 3;
+    pointer-events: none;
+    transition: transform 0.1s;
+    margin-top: -15px; 
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+/* 키캡 축소 */
+.keycap {
+    position: absolute;
+    bottom: 12px;
+    width: 50px;
+    height: 50px;
+    z-index: 10;
+    transform-style: preserve-3d;
+    transform: rotateX(15deg) translateY(0);
+    transition: transform 0.08s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.keycap.pressed {
+    transform: rotateX(15deg) translateY(6px);
+}
+
+.keycap-base {
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    width: 80%;
+    height: 15px;
+    background: var(--switch-base);
+    border-radius: 4px;
+    box-shadow: 
+        inset 0 4px 6px rgba(255,255,255,0.9),
+        0 6px 10px rgba(0,0,0,0.2);
+    /* 불빛이 스르륵 꺼지는 효과 */
+    transition: box-shadow 0.8s ease-out;
+}
+
+/* 스위치 하단부(베이스)에서도 네온빛 발산 */
+.keyring-wrapper.pressed .keycap-base {
+    box-shadow: 
+        inset 0 4px 6px rgba(255,255,255,0.5),
+        0 8px 20px var(--neon-color);
+    transition: box-shadow 0.05s ease-out;
+}
+
+.keycap-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 8px 8px 4px 4px;
+    backdrop-filter: blur(2px);
+    box-shadow: 
+        inset 0 8px 12px rgba(255,255,255,0.8),
+        inset 0 -2px 4px rgba(0,0,0,0.05),
+        0 6px 6px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+}
+
+.stem {
+    position: relative;
+    width: 12px;
+    height: 12px;
+}
+
+.stem::before,
+.stem::after {
+    content: '';
+    position: absolute;
+    background-color: var(--switch-blue);
+    border-radius: 2px;
+}
+
+.stem::before {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    transform: translateY(-50%);
+}
+
+.stem::after {
+    top: 0;
+    left: 50%;
+    width: 3px;
+    height: 100%;
+    transform: translateX(-50%);
+}
